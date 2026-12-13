@@ -32,13 +32,13 @@ public final class EatDrinkBit extends AnimBit {
       float t = (float) BendsTicker.getTicks();
       if (drink) {
          float sip = (float) Math.sin(t * 0.4F) * 2.0F;
-         arm.rotation.setSmoothness(0.3F).orientX(-95.0F).rotateZ(-8.0F * side);
-         foreArm.rotation.setSmoothness(0.3F).orientX(-100.0F);
+         arm.rotation.setSmoothness(0.3F).orientX(-65.0F).rotateZ(10.0F * side);
+         foreArm.rotation.setSmoothness(0.3F).orientX(-125.0F);
          data.head.rotation.rotateX(-25.0F + sip);
       } else {
          float chew = (float) Math.sin(t * 1.6F) * 3.0F;
-         arm.rotation.setSmoothness(0.3F).orientX(-80.0F).rotateZ(-12.0F * side);
-         foreArm.rotation.setSmoothness(0.3F).orientX(-110.0F);
+         arm.rotation.setSmoothness(0.3F).orientX(-55.0F).rotateZ(10.0F * side);
+         foreArm.rotation.setSmoothness(0.3F).orientX(-130.0F);
          data.head.rotation.rotateX(8.0F + chew);
       }
    }
