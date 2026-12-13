@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "mobends_anim",
+  "version": "${version}",
+  "name": "Mo' Bends Animacje",
+  "description": "Zginane łokcie i kolana oraz animacje gracza z Mo' Bends.",
+  "authors": ["iwoplaza (Mo' Bends)", "Skaffy (port)"],
+  "license": "LGPL-3.0-only",
+  "environment": "client",
+  "entrypoints": { "client": ["me.skaffy.client.MoBendsClient"] },
+  "mixins": ["mobends_anim.mixins.json"],
+  "depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.4", "java": ">=25", "fabric-api": "*" }
+}
