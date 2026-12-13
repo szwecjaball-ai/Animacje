@@ -12,6 +12,8 @@ jobs:
           distribution: 'microsoft'
       - run: find src -name '*.java' -exec sed -i 's/Mth\.clamp(/Math.clamp(/g' {} +
       - run: sed -i 's/(CubeDefinitionAccessor)\(cube\|source\);/(CubeDefinitionAccessor)(Object)\1;/g' src/main/java/me/skaffy/mobends/render/BendsMesh.java
+      - run: |
+          find src -name AvatarRendererMixin.java -exec sed -i 's|@Inject(method = "renderHand", at = @At("HEAD"))|@Inject(method = {"renderRightHand", "renderLeftHand"}, at = @At("HEAD"), require = 0)|' {} +
       - run: sh gradlew build
       - uses: actions/upload-artifact@v7
         with:
