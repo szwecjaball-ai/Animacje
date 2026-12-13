@@ -9,9 +9,12 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 
 public final class EatDrinkBit extends AnimBit {
-   // Maksymalne zgięcie przedramienia (stopnie). Większa liczba = dłoń wyżej.
-   private static final float FORE_MIN = 60.0F;
-   private static final float FORE_MAX = 85.0F;
+   // Wszystkie kąty w stopniach. Większa liczba = ręka wyżej / bliżej głowy.
+   private static final float ARM_X = 30.0F;
+   private static final float ARM_Z = 3.0F;
+   private static final float FORE_MIN = 35.0F;
+   private static final float FORE_MAX = 55.0F;
+   private static final float SPEED = 0.4F;
 
    @Override
    public void perform(PlayerBendsData data) {
@@ -33,19 +36,18 @@ public final class EatDrinkBit extends AnimBit {
       BendsPart arm = useRight ? data.rightArm : data.leftArm;
       BendsPart foreArm = useRight ? data.rightForeArm : data.leftForeArm;
 
-      // 0 = ręka opuszczona przed brzuchem, 1 = najwyższy punkt (klatka piersiowa/policzek)
+      // 0 = ręka opuszczona przed brzuchem, 1 = najwyższy punkt
       float t = (float) BendsTicker.getTicks();
-      float lift = 0.5F + 0.5F * (float) Math.sin(t * 0.4F);
+      float lift = 0.5F + 0.5F * (float) Math.sin(t * SPEED);
 
-      float armX = -45.0F - 2.0F * lift;
       float foreX = -(FORE_MIN + (FORE_MAX - FORE_MIN) * lift);
-      arm.rotation.setSmoothness(0.3F).orientX(armX).rotateZ(3.0F * side);
+      arm.rotation.setSmoothness(0.3F).orientX(-ARM_X).rotateZ(ARM_Z * side);
       foreArm.rotation.setSmoothness(0.3F).orientX(foreX);
 
       if (drink) {
-         data.head.rotation.rotateX(-8.0F - 12.0F * lift);
+         data.head.rotation.rotateX(-6.0F - 10.0F * lift);
       } else {
-         data.head.rotation.rotateX(3.0F + 3.0F * lift);
+         data.head.rotation.rotateX(2.0F + 3.0F * lift);
       }
    }
 }
