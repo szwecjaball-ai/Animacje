@@ -29,19 +29,19 @@ public final class EatDrinkBit extends AnimBit {
       BendsPart arm = useRight ? data.rightArm : data.leftArm;
       BendsPart foreArm = useRight ? data.rightForeArm : data.leftForeArm;
 
-      // 0 = ręka opuszczona przed brzuchem, 1 = dłoń przy głowie
+      // 0 = ręka opuszczona przed brzuchem, 1 = dłoń przy twarzy
       float t = (float) BendsTicker.getTicks();
       float lift = 0.5F + 0.5F * (float) Math.sin(t * 0.4F);
 
-      float armX = -45.0F - 10.0F * lift;
-      float foreX = -70.0F - 60.0F * lift;
-      arm.rotation.setSmoothness(0.3F).orientX(armX).rotateZ(10.0F * side);
+      float armX = -45.0F - 5.0F * lift;
+      float foreX = -60.0F - 40.0F * lift;
+      arm.rotation.setSmoothness(0.3F).orientX(armX).rotateZ(3.0F * side);
       foreArm.rotation.setSmoothness(0.3F).orientX(foreX);
 
       if (drink) {
-         data.head.rotation.rotateX(-10.0F - 15.0F * lift);
+         data.head.rotation.rotateX(-8.0F - 12.0F * lift);
       } else {
-         data.head.rotation.rotateX(4.0F + 4.0F * lift);
+         data.head.rotation.rotateX(3.0F + 3.0F * lift);
       }
    }
 }
