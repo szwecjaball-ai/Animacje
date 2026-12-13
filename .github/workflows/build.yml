@@ -14,6 +14,11 @@ jobs:
       - run: sed -i 's/(CubeDefinitionAccessor)\(cube\|source\);/(CubeDefinitionAccessor)(Object)\1;/g' src/main/java/me/skaffy/mobends/render/BendsMesh.java
       - run: |
           find src -name AvatarRendererMixin.java -exec sed -i 's|@Inject(method = "renderHand", at = @At("HEAD"))|@Inject(method = {"renderRightHand", "renderLeftHand"}, at = @At("HEAD"), require = 0)|' {} +
+      - run: |
+          F=src/main/java/me/skaffy/mobends/anim/PlayerAnimator.java
+          sed -i 's|import me.skaffy.mobends.anim.bit.CapeBit;|&\nimport me.skaffy.mobends.anim.bit.EatDrinkBit;|' $F
+          sed -i 's|private final CapeBit bitCape = new CapeBit();|&\n   private final EatDrinkBit bitEatDrink = new EatDrinkBit();|' $F
+          sed -i 's|this.actionController.perform(data);|&\n            this.bitEatDrink.perform(data);|' $F
       - run: sh gradlew build
       - uses: actions/upload-artifact@v7
         with:
