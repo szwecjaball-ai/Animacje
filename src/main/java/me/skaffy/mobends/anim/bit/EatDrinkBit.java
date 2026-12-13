@@ -9,6 +9,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 
 public final class EatDrinkBit extends AnimBit {
+   // Maksymalne zgięcie przedramienia (stopnie). Większa liczba = dłoń wyżej.
+   private static final float FORE_MIN = 60.0F;
+   private static final float FORE_MAX = 85.0F;
+
    @Override
    public void perform(PlayerBendsData data) {
       AbstractClientPlayer player = data.getPlayer();
@@ -29,12 +33,12 @@ public final class EatDrinkBit extends AnimBit {
       BendsPart arm = useRight ? data.rightArm : data.leftArm;
       BendsPart foreArm = useRight ? data.rightForeArm : data.leftForeArm;
 
-      // 0 = ręka opuszczona przed brzuchem, 1 = dłoń przy twarzy
+      // 0 = ręka opuszczona przed brzuchem, 1 = najwyższy punkt (klatka piersiowa/policzek)
       float t = (float) BendsTicker.getTicks();
       float lift = 0.5F + 0.5F * (float) Math.sin(t * 0.4F);
 
-      float armX = -45.0F - 5.0F * lift;
-      float foreX = -60.0F - 40.0F * lift;
+      float armX = -45.0F - 2.0F * lift;
+      float foreX = -(FORE_MIN + (FORE_MAX - FORE_MIN) * lift);
       arm.rotation.setSmoothness(0.3F).orientX(armX).rotateZ(3.0F * side);
       foreArm.rotation.setSmoothness(0.3F).orientX(foreX);
 
