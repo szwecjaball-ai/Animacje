@@ -1,4 +1,3 @@
-
 name: build
 on: [push, workflow_dispatch]
 
@@ -11,6 +10,7 @@ jobs:
         with:
           java-version: '25'
           distribution: 'microsoft'
+      - run: find src -name '*.java' -exec sed -i 's/Mth\.clamp(/Math.clamp(/g' {} +
       - run: sh gradlew build
       - uses: actions/upload-artifact@v7
         with:
