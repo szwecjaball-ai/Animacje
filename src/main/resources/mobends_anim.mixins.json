@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "package": "me.skaffy.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "AvatarRendererMixin",
+    "CapeLayerMixin",
+    "CubeDefinitionAccessor",
+    "CubeListBuilderAccessor",
+    "EntityModelSetMixin",
+    "FireworkRocketEntityAccessor",
+    "GameRendererMixin",
+    "HumanoidModelMixin",
+    "LayerDefinitionAccessor",
+    "PartDefinitionAccessor",
+    "PlayerModelMixin",
+    "WingsLayerMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}
