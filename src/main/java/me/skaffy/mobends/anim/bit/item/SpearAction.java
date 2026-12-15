@@ -14,6 +14,12 @@ public final class SpearAction extends AnimBit {
    private static final float SPRINT_SWING = 18.0F;
    private static final float WALK_JITTER = 1.5F;
    private static final float SPRINT_JITTER = 3.0F;
+   // Pozycja wlóczni w biegu: bardziej ujemny ARM_X = reka wyzej
+   private static final float RUN_ARM_X = -70.0F;
+   private static final float RUN_FORE_X = -45.0F;
+   // Pochylenie samej wlóczni: mniejsza liczba = koniec mniej opada
+   private static final float RUN_ITEM_TILT_WALK = 18.0F;
+   private static final float RUN_ITEM_TILT_SPRINT = 28.0F;
    private final HumanoidArm actionHand;
 
    public SpearAction(HumanoidArm actionHand) {
@@ -97,12 +103,12 @@ public final class SpearAction extends AnimBit {
          .orientX(data.headPitch - lean)
          .rotateY(Mth.wrapDegrees(data.headYaw - twist - 8.0F * dir));
 
-      // reka z wlocznia: trzymana przed soba, buja sie w rytm krokow i drzy
+      // reka z wlocznia: uniesiona przed soba, buja sie w rytm krokow i drzy
       mainArm.rotation.setSmoothness(0.5F)
-         .orientX(-40.0F + swing * 0.5F + step * 4.0F + jitterX)
+         .orientX(RUN_ARM_X + swing * 0.5F + step * 4.0F + jitterX)
          .rotateZ(12.0F * dir + jitterZ)
          .rotateY(-10.0F * dir);
-      mainForeArm.rotation.setSmoothness(0.5F).orientX(-50.0F + step * 5.0F + jitterX * 0.6F);
+      mainForeArm.rotation.setSmoothness(0.5F).orientX(RUN_FORE_X + step * 5.0F + jitterX * 0.6F);
 
       // druga reka: macha przeciwnie do pierwszej i tez lekko drzy
       offArm.rotation.setSmoothness(0.5F)
@@ -110,7 +116,9 @@ public final class SpearAction extends AnimBit {
          .rotateZ(-8.0F * dir + jitterZ * 0.7F);
       offForeArm.rotation.setSmoothness(0.5F).orientX(-35.0F + (sprinting ? -10.0F : 0.0F) + jitterX * 0.5F);
 
-      (rightHanded ? data.renderRightItemRotation : data.renderLeftItemRotation).setSmoothness(0.4F).orientX(sprinting ? 55.0F : 40.0F);
+      (rightHanded ? data.renderRightItemRotation : data.renderLeftItemRotation)
+         .setSmoothness(0.4F)
+         .orientX(sprinting ? RUN_ITEM_TILT_SPRINT : RUN_ITEM_TILT_WALK);
    }
 
    private static float thrustCurve(float swingProgress) {
