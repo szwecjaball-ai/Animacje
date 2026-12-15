@@ -21,6 +21,10 @@ import net.minecraft.world.phys.Vec3;
 
 public final class PlayerBendsData {
    private static final double STILL_DEAD_ZONE = 0.0025;
+   // Przy używaniu przedmiotu (łuk, trident, jedzenie) gracz idzie ~5x wolniej, więc próg "stoi" jest dużo niższy.
+   private static final double STILL_DEAD_ZONE_USING_ITEM = 0.0001;
+   private static final float USING_ITEM_WALK_BOOST = 2.5F;
+   private static final float USING_ITEM_WALK_MAX = 0.6F;
    private final AbstractClientPlayer player;
    private final PlayerAnimator animator = new PlayerAnimator();
    public final BendsPart body = new BendsPart();
@@ -215,6 +219,12 @@ public final class PlayerBendsData {
    private void sampleVanillaInputs(float partialTicks) {
       this.limbSwing = this.player.walkAnimation.position(partialTicks);
       this.limbSwingAmount = this.player.walkAnimation.speed(partialTicks);
+      if (this.player.isUsingItem() && !this.isStillHorizontally()) {
+         // Podczas naciągania łuku / rzutu gracz jest spowolniony (~20%), więc wanilla daje
+         // minimalną amplitudę kroku. Wzmacniamy ją, żeby wyszedł wolny, ale widoczny chód.
+         this.limbSwingAmount = Math.min(this.limbSwingAmount * USING_ITEM_WALK_BOOST, USING_ITEM_WALK_MAX);
+      }
+
       this.swingProgress = this.player.getSwingAnimation(partialTicks);
       float bodyRot = Mth.rotLerp(partialTicks, this.player.yBodyRotO, this.player.yBodyRot);
       float headRot = Mth.rotLerp(partialTicks, this.player.yHeadRotO, this.player.yHeadRot);
@@ -373,7 +383,8 @@ public final class PlayerBendsData {
    }
 
    public boolean isStillHorizontally() {
-      return this.motionX * this.motionX + this.motionZ * this.motionZ < 0.0025;
+      double threshold = this.player.isUsingItem() ? STILL_DEAD_ZONE_USING_ITEM : STILL_DEAD_ZONE;
+      return this.motionX * this.motionX + this.motionZ * this.motionZ < threshold;
    }
 
    public boolean isFlying() {
