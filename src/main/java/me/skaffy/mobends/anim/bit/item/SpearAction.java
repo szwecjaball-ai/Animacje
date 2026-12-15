@@ -9,6 +9,11 @@ import net.minecraft.world.entity.HumanoidArm;
 public final class SpearAction extends AnimBit {
    private static final float WIND_UP = 0.3F;
    private static final float EXTENDED = 0.65F;
+   // Ruch podczas chodzenia i biegu (stopnie)
+   private static final float WALK_SWING = 10.0F;
+   private static final float SPRINT_SWING = 18.0F;
+   private static final float WALK_JITTER = 1.5F;
+   private static final float SPRINT_JITTER = 3.0F;
    private final HumanoidArm actionHand;
 
    public SpearAction(HumanoidArm actionHand) {
@@ -62,7 +67,7 @@ public final class SpearAction extends AnimBit {
          && !data.getPlayer().isVisuallySwimming();
    }
 
-   /** Bieg lub marsz z wlocznia niesiona w rece: nogi zostaja z bazowej animacji, rece i tulow dostosowane. */
+   /** Bieg lub marsz z wlocznia: rece bujaja sie w rytm krokow i lekko drza. */
    private void performRun(PlayerBendsData data) {
       boolean sprinting = data.getPlayer().isSprinting();
       boolean rightHanded = this.actionHand == HumanoidArm.RIGHT;
@@ -73,25 +78,37 @@ public final class SpearAction extends AnimBit {
       BendsPart offForeArm = rightHanded ? data.leftForeArm : data.rightForeArm;
 
       float limbSwing = data.limbSwing * 0.6662F * (sprinting ? 0.8F : 1.0F);
-      float armAmount = data.limbSwingAmount / (float) Math.PI * 180.0F * (sprinting ? 1.1F : 0.5F);
-      float step = Mth.cos(limbSwing * 2.0F);
+      float move = Math.min(data.limbSwingAmount, 1.0F);
+      float swing = Mth.cos(limbSwing) * move * (sprinting ? SPRINT_SWING : WALK_SWING);
+      float step = Mth.cos(limbSwing * 2.0F) * move;
+
+      // drzenie: dwie fale o roznej czestotliwosci, zeby nie wygladalo mechanicznie
+      float time = (float) data.getPlayer().tickCount;
+      float jitterAmount = move * (sprinting ? SPRINT_JITTER : WALK_JITTER);
+      float jitterX = (Mth.sin(time * 1.7F) + 0.6F * Mth.sin(time * 2.9F)) * jitterAmount;
+      float jitterZ = (Mth.sin(time * 2.3F + 1.0F) + 0.6F * Mth.sin(time * 3.7F)) * jitterAmount;
 
       data.localOffset.slideToZero(0.3F);
 
-      float twist = Mth.cos(limbSwing) * -(sprinting ? 22.0F : 12.0F);
-      float lean = (sprinting ? 16.0F : 8.0F) + step * (sprinting ? 5.0F : 3.0F);
+      float twist = Mth.cos(limbSwing) * -(sprinting ? 22.0F : 12.0F) * move;
+      float lean = (sprinting ? 16.0F : 8.0F) * move + step * (sprinting ? 5.0F : 3.0F);
       data.body.rotation.setSmoothness(0.6F).orientY(twist + 8.0F * dir).rotateX(lean);
       data.head.rotation.setSmoothness(0.5F)
          .orientX(data.headPitch - lean)
          .rotateY(Mth.wrapDegrees(data.headYaw - twist - 8.0F * dir));
 
-      mainArm.rotation.setSmoothness(0.6F).orientX(-40.0F + step * 4.0F).rotateZ(12.0F * dir).rotateY(-10.0F * dir);
-      mainForeArm.rotation.setSmoothness(0.6F).orientX(-50.0F + step * 4.0F);
+      // reka z wlocznia: trzymana przed soba, buja sie w rytm krokow i drzy
+      mainArm.rotation.setSmoothness(0.5F)
+         .orientX(-40.0F + swing * 0.5F + step * 4.0F + jitterX)
+         .rotateZ(12.0F * dir + jitterZ)
+         .rotateY(-10.0F * dir);
+      mainForeArm.rotation.setSmoothness(0.5F).orientX(-50.0F + step * 5.0F + jitterX * 0.6F);
 
-      float offPhase = rightHanded ? 0.0F : (float) Math.PI;
-      float offSwing = Mth.cos(limbSwing + offPhase) * armAmount * 0.7F;
-      offArm.rotation.setSmoothness(0.7F).orientX(-15.0F + offSwing).rotateZ(-8.0F * dir);
-      offForeArm.rotation.setSmoothness(0.6F).orientX(-35.0F + (sprinting ? -10.0F : 0.0F));
+      // druga reka: macha przeciwnie do pierwszej i tez lekko drzy
+      offArm.rotation.setSmoothness(0.5F)
+         .orientX(-15.0F - swing + jitterX * 0.7F)
+         .rotateZ(-8.0F * dir + jitterZ * 0.7F);
+      offForeArm.rotation.setSmoothness(0.5F).orientX(-35.0F + (sprinting ? -10.0F : 0.0F) + jitterX * 0.5F);
 
       (rightHanded ? data.renderRightItemRotation : data.renderLeftItemRotation).setSmoothness(0.4F).orientX(sprinting ? 55.0F : 40.0F);
    }
