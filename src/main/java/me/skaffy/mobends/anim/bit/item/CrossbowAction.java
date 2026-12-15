@@ -8,15 +8,16 @@ import net.minecraft.world.entity.HumanoidArm;
 
 public final class CrossbowAction extends AnimBit {
    private static final float CHARGE_TICKS = 25.0F;
-   private static final float CROSS_AT_START = 45.0F;
-   private static final float CROSS_PULL_BACK = 15.0F;
-   // Druga reka trzyma przod kuszy podczas ladowania (katy w stopniach)
-   private static final float OFF_ARM_X = -40.0F;
-   private static final float OFF_ARM_X_PULL = 3.0F;
-   private static final float OFF_ARM_Z = 28.0F;
-   private static final float OFF_ARM_Z_PULL = 3.0F;
+   // Pozycje z animacji Minecrafta przy ladowaniu kuszy (stopnie)
+   private static final float MAIN_ARM_X = -55.6F;
+   private static final float MAIN_ARM_Y = -45.8F;
+   private static final float OFF_ARM_X_START = -55.6F;
+   private static final float OFF_ARM_X_END = -90.0F;
+   private static final float OFF_ARM_Y_START = 22.9F;
+   private static final float OFF_ARM_Y_END = 48.7F;
+   // Lokcie (w oryginale proste)
+   private static final float MAIN_FORE_X = -5.0F;
    private static final float OFF_FORE_X = -5.0F;
-   private static final float OFF_FORE_X_PULL = -8.0F;
    private final HumanoidArm actionHand;
    private final boolean charging;
 
@@ -41,12 +42,14 @@ public final class CrossbowAction extends AnimBit {
          float bodyRotationY = 15.0F * handDirMtp;
          data.body.rotation.setSmoothness(0.6F).orientY(bodyRotationY).rotateX(12.0F);
          data.head.rotation.setSmoothness(0.5F).orientX(headPitch - 12.0F).rotateY(headYaw - bodyRotationY);
-         mainArm.rotation.setSmoothness(0.5F).orientX(-60.0F);
-         mainForeArm.rotation.setSmoothness(0.5F).orientX(-20.0F);
-         // druga reka: wyciagnieta ukosnie w dol i do przodu, pod przodem kuszy
-         float cross = (OFF_ARM_Z - pull * OFF_ARM_Z_PULL) * handDirMtp;
-         offArm.rotation.setSmoothness(0.6F).orientX(OFF_ARM_X + pull * OFF_ARM_X_PULL).rotateZ(cross);
-         offForeArm.rotation.setSmoothness(0.6F).orientX(OFF_FORE_X + pull * OFF_FORE_X_PULL);
+         // reka z kusza: pozycja z oryginalu
+         mainArm.rotation.setSmoothness(0.4F).orientX(MAIN_ARM_X).rotateY(MAIN_ARM_Y * handDirMtp);
+         mainForeArm.rotation.setSmoothness(0.4F).orientX(MAIN_FORE_X);
+         // druga reka: idzie do przodu i do srodka pod kusze, im dluzszy naciag, tym blizej
+         float offX = Mth.lerp(pull, OFF_ARM_X_START, OFF_ARM_X_END);
+         float offY = Mth.lerp(pull, OFF_ARM_Y_START, OFF_ARM_Y_END);
+         offArm.rotation.setSmoothness(0.4F).orientX(offX).rotateY(offY * handDirMtp);
+         offForeArm.rotation.setSmoothness(0.4F).orientX(OFF_FORE_X);
       } else {
          float bodyRotationY = -25.0F * handDirMtp + headYaw;
          data.body.rotation.setSmoothness(0.8F).orientY(bodyRotationY);
