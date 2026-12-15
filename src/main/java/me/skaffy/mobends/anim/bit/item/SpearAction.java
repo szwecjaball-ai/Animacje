@@ -62,11 +62,51 @@ public final class SpearAction extends AnimBit {
          && !data.getPlayer().isVisuallySwimming();
    }
 
-   /** Bieg lub marsz z włócznią niesioną w ręce: nogi zostają z bazowej animacji, ręce i tułów dostosowane. */
+   /** Bieg lub marsz z wlocznia niesiona w rece: nogi zostaja z bazowej animacji, rece i tulow dostosowane. */
    private void performRun(PlayerBendsData data) {
       boolean sprinting = data.getPlayer().isSprinting();
       boolean rightHanded = this.actionHand == HumanoidArm.RIGHT;
       float dir = rightHanded ? 1.0F : -1.0F;
       BendsPart mainArm = rightHanded ? data.rightArm : data.leftArm;
       BendsPart offArm = rightHanded ? data.leftArm : data.rightArm;
-      BendsPart
+      BendsPart mainForeArm = rightHanded ? data.rightForeArm : data.leftForeArm;
+      BendsPart offForeArm = rightHanded ? data.leftForeArm : data.rightForeArm;
+
+      float limbSwing = data.limbSwing * 0.6662F * (sprinting ? 0.8F : 1.0F);
+      float armAmount = data.limbSwingAmount / (float) Math.PI * 180.0F * (sprinting ? 1.1F : 0.5F);
+      float step = Mth.cos(limbSwing * 2.0F);
+
+      data.localOffset.slideToZero(0.3F);
+
+      float twist = Mth.cos(limbSwing) * -(sprinting ? 22.0F : 12.0F);
+      float lean = (sprinting ? 16.0F : 8.0F) + step * (sprinting ? 5.0F : 3.0F);
+      data.body.rotation.setSmoothness(0.6F).orientY(twist + 8.0F * dir).rotateX(lean);
+      data.head.rotation.setSmoothness(0.5F)
+         .orientX(data.headPitch - lean)
+         .rotateY(Mth.wrapDegrees(data.headYaw - twist - 8.0F * dir));
+
+      mainArm.rotation.setSmoothness(0.6F).orientX(-40.0F + step * 4.0F).rotateZ(12.0F * dir).rotateY(-10.0F * dir);
+      mainForeArm.rotation.setSmoothness(0.6F).orientX(-50.0F + step * 4.0F);
+
+      float offPhase = rightHanded ? 0.0F : (float) Math.PI;
+      float offSwing = Mth.cos(limbSwing + offPhase) * armAmount * 0.7F;
+      offArm.rotation.setSmoothness(0.7F).orientX(-15.0F + offSwing).rotateZ(-8.0F * dir);
+      offForeArm.rotation.setSmoothness(0.6F).orientX(-35.0F + (sprinting ? -10.0F : 0.0F));
+
+      (rightHanded ? data.renderRightItemRotation : data.renderLeftItemRotation).setSmoothness(0.4F).orientX(sprinting ? 55.0F : 40.0F);
+   }
+
+   private static float thrustCurve(float swingProgress) {
+      if (swingProgress <= 0.0F) {
+         return 0.0F;
+      } else if (swingProgress < 0.3F) {
+         return -(swingProgress / 0.3F) * 0.35F;
+      } else if (swingProgress < 0.65F) {
+         float t = (swingProgress - 0.3F) / 0.34999996F;
+         return Mth.lerp(t, -0.35F, 1.0F);
+      } else {
+         float t = (swingProgress - 0.65F) / 0.35000002F;
+         return Mth.lerp(t, 1.0F, 0.0F);
+      }
+   }
+}
