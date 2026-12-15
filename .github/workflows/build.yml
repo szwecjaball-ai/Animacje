@@ -19,6 +19,11 @@ jobs:
           sed -i 's|import me.skaffy.mobends.anim.bit.CapeBit;|&\nimport me.skaffy.mobends.anim.bit.EatDrinkBit;|' $F
           sed -i 's|private final CapeBit bitCape = new CapeBit();|&\n   private final EatDrinkBit bitEatDrink = new EatDrinkBit();|' $F
           sed -i 's|this.actionController.perform(data);|&\n            this.bitEatDrink.perform(data);|' $F
+      - run: |
+          F=src/main/java/me/skaffy/mobends/anim/bit/item/ActionController.java
+          sed -i 's|^      SPEAR,$|      SPEAR,\n      TRIDENT,|' $F
+          sed -i 's|case SPEAR -> new SpearAction(hand);|&\n         case TRIDENT -> new TridentAction(hand);|' $F
+          sed -i 's|ItemStack inUse = player.getUseItem();|&\n         if (inUse.is(Items.TRIDENT)) { return ActionController.ActionType.TRIDENT; }|' $F
       - run: sh gradlew build
       - uses: actions/upload-artifact@v7
         with:
