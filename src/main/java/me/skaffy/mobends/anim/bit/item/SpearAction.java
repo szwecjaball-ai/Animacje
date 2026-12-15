@@ -17,6 +17,11 @@ public final class SpearAction extends AnimBit {
 
    @Override
    public void perform(PlayerBendsData data) {
+      if (this.shouldRunWithSpear(data)) {
+         this.performRun(data);
+         return;
+      }
+
       data.localOffset.slideToZero(0.3F);
       float headPitch = data.headPitch;
       float headYaw = data.headYaw;
@@ -47,17 +52,21 @@ public final class SpearAction extends AnimBit {
       }
    }
 
-   private static float thrustCurve(float swingProgress) {
-      if (swingProgress <= 0.0F) {
-         return 0.0F;
-      } else if (swingProgress < 0.3F) {
-         return -(swingProgress / 0.3F) * 0.35F;
-      } else if (swingProgress < 0.65F) {
-         float t = (swingProgress - 0.3F) / 0.34999996F;
-         return Mth.lerp(t, -0.35F, 1.0F);
-      } else {
-         float t = (swingProgress - 0.65F) / 0.35000002F;
-         return Mth.lerp(t, 1.0F, 0.0F);
-      }
+   private boolean shouldRunWithSpear(PlayerBendsData data) {
+      return !data.isStillHorizontally()
+         && data.isOnGround()
+         && data.swingProgress <= 0.0F
+         && !data.isClimbing()
+         && !data.isFlying()
+         && !data.getPlayer().isPassenger()
+         && !data.getPlayer().isVisuallySwimming();
    }
-}
+
+   /** Bieg lub marsz z włócznią niesioną w ręce: nogi zostają z bazowej animacji, ręce i tułów dostosowane. */
+   private void performRun(PlayerBendsData data) {
+      boolean sprinting = data.getPlayer().isSprinting();
+      boolean rightHanded = this.actionHand == HumanoidArm.RIGHT;
+      float dir = rightHanded ? 1.0F : -1.0F;
+      BendsPart mainArm = rightHanded ? data.rightArm : data.leftArm;
+      BendsPart offArm = rightHanded ? data.leftArm : data.rightArm;
+      BendsPart
